@@ -30,6 +30,17 @@ export class ApiError extends Error {
 
 type Query = Record<string, string | number | undefined>;
 
+/** Respuestas de un proxy intermedio cuando el backend está caído o no responde a tiempo. */
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+function networkError(): ApiError {
+  return new ApiError(
+    'NETWORK_ERROR',
+    'No se puede conectar con el servidor. Revisa tu conexión; se reintentará automáticamente.',
+    0,
+  );
+}
+
 export function buildUrl(path: string, query?: Query): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -57,11 +68,7 @@ export async function request<T>(
   } catch (error) {
     // Una cancelación de React Query (el usuario siguió escribiendo) se propaga tal cual.
     if (options.signal?.aborted) throw error;
-    throw new ApiError(
-      'NETWORK_ERROR',
-      'No se puede conectar con el servidor. Revisa tu conexión; se reintentará automáticamente.',
-      0,
-    );
+    throw networkError();
   }
 
   if (response.status === 204) return undefined as T;
@@ -71,6 +78,9 @@ export async function request<T>(
 
   if (!response.ok) {
     const error = body?.error;
+    // 502/503/504 sin el formato de error de la API los genera el proxy (Vite, nginx…) cuando el
+    // backend no responde: para el usuario es lo mismo que no poder conectarse.
+    if (!error && GATEWAY_STATUSES.has(response.status)) throw networkError();
     throw new ApiError(
       error?.code ?? 'HTTP_ERROR',
       error?.message ?? `El servidor respondió con un error (${response.status}).`,
