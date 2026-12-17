@@ -1,0 +1,248 @@
+.count {
+  color: var(--color-text-muted);
+  font-weight: 450;
+}
+
+.source {
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+}
+
+/* ── Tabla (≥ 768 px) ─────────────────────────────────────────── */
+.tableWrap {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  background: var(--color-surface-muted);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table tbody tr + tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.table tbody tr:hover {
+  background: var(--color-surface-muted);
+}
+
+.table tbody th {
+  font-weight: inherit;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 20px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 20px;
+}
+
+.num {
+  text-align: right !important;
+}
+
+.selectedRow {
+  background: var(--color-primary-soft) !important;
+}
+
+.actionsCell {
+  text-align: right !important;
+}
+
+.actionsCell :global(.btn) + :global(.btn) {
+  margin-left: 8px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.coinName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.coinMeta {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.price {
+  display: inline-block;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: var(--radius-sm);
+  font-weight: 650;
+  transition: background-color 0.6s ease;
+}
+
+.flashUp {
+  background: var(--color-up-soft);
+  color: var(--color-up);
+}
+
+.flashDown {
+  background: var(--color-down-soft);
+  color: var(--color-down);
+}
+
+/* ── Tarjetas (< 768 px) ──────────────────────────────────────── */
+.cards {
+  display: none;
+}
+
+.card {
+  padding: 16px 14px;
+}
+
+.selectedCard {
+  background: var(--color-primary-soft);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardPrice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.cardStats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+  margin: 14px 0 0;
+}
+
+.cardStats div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cardStats dt {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.cardStats dd {
+  margin: 0;
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+
+.cardActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cardActions :global(.btn) {
+  flex: 1;
+}
+
+/* ── Estados vacío y de carga ─────────────────────────────────── */
+.empty {
+  padding: 36px 20px 40px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin-bottom: 4px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.skeleton {
+  padding: 16px 20px 20px;
+}
+
+.skeletonRow {
+  height: 44px;
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #eef0f5 25%, #f6f7fa 50%, #eef0f5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/*
+ * Tablet y celular (< 1024 px): la tabla de 8 columnas no cabe sin scroll horizontal,
+ * así que cada moneda pasa a ser una tarjeta con TODOS sus datos (2 columnas en tablet,
+ * 1 en celular).
+ */
+@media (max-width: 1023px) {
+  .tableWrap {
+    display: none;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+    padding: 0 16px 16px;
+  }
+
+  .card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (max-width: 640px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px 12px;
+  }
+
+  .source {
+    display: none;
+  }
+}
