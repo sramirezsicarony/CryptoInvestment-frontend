@@ -1,0 +1,148 @@
+.label {
+  display: block;
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+.coinField select {
+  min-width: 170px;
+}
+
+.rangeForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.quick {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.segment,
+.segmentActive {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--color-surface);
+  font-weight: 550;
+}
+
+.segment + .segment,
+.segment + .segmentActive,
+.segmentActive + .segment {
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.segment:hover {
+  background: var(--color-surface-muted);
+}
+
+.segmentActive {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.dateField input {
+  min-width: 150px;
+}
+
+.apply {
+  min-height: 38px;
+}
+
+.formError {
+  flex-basis: 100%;
+  color: var(--color-down);
+  font-size: 0.88rem;
+}
+
+.chart {
+  width: 100%;
+  height: 360px;
+}
+
+.chartPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  color: var(--color-text-muted);
+}
+
+.placeholder {
+  padding: 24px 0;
+  color: var(--color-text-muted);
+}
+
+.refreshing {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.summary {
+  margin-top: 10px;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+}
+
+.tooltip {
+  padding: 8px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+}
+
+.tooltipDate {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.tooltipPrice {
+  font-weight: 650;
+}
+
+@media (max-width: 767px) {
+  .chart {
+    height: 280px;
+  }
+
+  .coinField,
+  .coinField select,
+  .rangeForm,
+  .quick,
+  .segmented {
+    width: 100%;
+  }
+
+  .segment,
+  .segmentActive {
+    flex: 1;
+  }
+
+  .dateField {
+    flex: 1 1 130px;
+  }
+
+  .dateField input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .apply {
+    flex: 1 1 100%;
+  }
+}
