@@ -3,6 +3,9 @@ import type { QuotesResponse } from '../../api/types';
 import { formatTime } from '../../utils/format';
 import { Alert } from './Alert';
 
+/** Cierra la frase sin duplicar el punto cuando la hora ya termina en «p. m.». */
+const sentence = (text: string) => (text.endsWith('.') ? text : `${text}.`);
+
 interface DataHealthAlertProps {
   quotes: QuotesResponse | undefined;
   quotesError: unknown;
@@ -15,7 +18,7 @@ interface DataHealthAlertProps {
  */
 export function DataHealthAlert({ quotes, quotesError }: DataHealthAlertProps) {
   const shownAt = quotes?.meta.lastUpdatedAt ? formatTime(quotes.meta.lastUpdatedAt) : null;
-  const shownText = shownAt ? `Se muestran los datos de las ${shownAt}.` : '';
+  const shownText = shownAt ? sentence(`Se muestran los datos de las ${shownAt}`) : '';
 
   if (quotesError instanceof ApiError && quotesError.isNetworkError) {
     return (
@@ -35,7 +38,7 @@ export function DataHealthAlert({ quotes, quotesError }: DataHealthAlertProps) {
   const providerError = quotes?.meta.providerError;
   if (providerError?.code === 'PROVIDER_RATE_LIMIT') {
     const retry = providerError.retryAt
-      ? ` Se reintentará a las ${formatTime(providerError.retryAt)}.`
+      ? ` ${sentence(`Se reintentará a las ${formatTime(providerError.retryAt)}`)}`
       : '';
     return (
       <Alert tone="warning" title="Se alcanzó el límite de consultas a CoinMarketCap">
