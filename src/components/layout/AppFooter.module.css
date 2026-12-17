@@ -1,0 +1,11 @@
+.footer {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 8px 20px 32px;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+}
+
+.footer a {
+  color: inherit;
+}
