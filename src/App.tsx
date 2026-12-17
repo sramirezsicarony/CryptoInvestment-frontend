@@ -1,122 +1,107 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useMemo, useState } from 'react';
+import { ApiError } from './api/http';
+import type { WatchlistEntry } from './api/types';
+import styles from './App.module.css';
+import { Panel } from './components/common/Panel';
+import { DataHealthAlert } from './components/feedback/DataHealthAlert';
+import { Toaster } from './components/feedback/Toaster';
+import { PriceHistoryPanel } from './components/history/PriceHistoryPanel';
+import { AppFooter } from './components/layout/AppFooter';
+import { AppHeader, type ConnectionState } from './components/layout/AppHeader';
+import { CoinSearch } from './components/search/CoinSearch';
+import { WatchlistBoard } from './components/watchlist/WatchlistBoard';
+import { useLiveUpdates } from './hooks/useLiveUpdates';
+import { useQuotes } from './hooks/useQuotes';
+import { useSystemStatus } from './hooks/useSystemStatus';
+import { useWatchlist, useWatchlistMutations } from './hooks/useWatchlist';
 
-function App() {
-  const [count, setCount] = useState(0)
+/**
+ * Página única (SPA) de CryptoInvestment. Orquesta los hooks de datos y reparte el estado
+ * a los componentes de presentación; ninguna acción recarga la página.
+ */
+export default function App() {
+  const watchlist = useWatchlist();
+  const quotes = useQuotes();
+  const status = useSystemStatus();
+  const liveStatus = useLiveUpdates();
+  const { add, remove } = useWatchlistMutations();
+  const [chartCmcId, setChartCmcId] = useState<number | null>(null);
+
+  // La lista dice QUÉ monedas se siguen; /quotes trae sus precios más recientes.
+  const entries = useMemo<WatchlistEntry[]>(() => {
+    const latest = new Map(quotes.data?.data.map((quote) => [quote.cmcId, quote]));
+    return (watchlist.data ?? []).map((entry) => ({
+      ...entry,
+      quote: latest.get(entry.cmcId) ?? entry.quote,
+    }));
+  }, [watchlist.data, quotes.data]);
+
+  // Si la moneda de la gráfica se quitó (aquí o en otro dispositivo), se usa la primera.
+  const selectedCmcId = entries.some((entry) => entry.cmcId === chartCmcId)
+    ? chartCmcId
+    : (entries[0]?.cmcId ?? null);
+
+  const offline = quotes.error instanceof ApiError && quotes.error.isNetworkError;
+  const connection: ConnectionState = offline
+    ? 'offline'
+    : quotes.data?.meta.stale
+      ? 'stale'
+      : liveStatus === 'open'
+        ? 'live'
+        : 'polling';
+
+  const refreshAll = () => {
+    void quotes.refetch();
+    void watchlist.refetch();
+    void status.refetch();
+  };
+
+  const showChart = (entry: WatchlistEntry) => {
+    setChartCmcId(entry.cmcId);
+    document.getElementById('history')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+      <AppHeader
+        connection={connection}
+        lastRefreshAt={quotes.dataUpdatedAt || null}
+        isRefreshing={quotes.isFetching}
+        onRefresh={refreshAll}
+      />
+
+      <main className={styles.main}>
+        <DataHealthAlert quotes={quotes.data} quotesError={quotes.error} />
+
+        <Panel
+          id="search"
+          title="Agregar criptomonedas"
+          subtitle="Busca por nombre o símbolo, por ejemplo “bitcoin” o “BTC”."
         >
-          Count is {count}
-        </button>
-      </section>
+          <CoinSearch
+            onAdd={(coin) => add.mutate(coin.cmcId)}
+            addingCmcId={add.isPending ? (add.variables ?? null) : null}
+          />
+        </Panel>
 
-      <div className="ticks"></div>
+        <WatchlistBoard
+          entries={entries}
+          isLoading={watchlist.isLoading}
+          selectedCmcId={selectedCmcId}
+          removingCmcId={remove.isPending ? (remove.variables?.cmcId ?? null) : null}
+          onShowChart={showChart}
+          onRemove={(entry) => remove.mutate(entry)}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <PriceHistoryPanel
+          entries={entries}
+          selectedCmcId={selectedCmcId}
+          onSelect={setChartCmcId}
+        />
+      </main>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <AppFooter status={status.data} />
+      <Toaster />
     </>
-  )
+  );
 }
-
-export default App
