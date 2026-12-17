@@ -2,7 +2,7 @@
 
 SPA en **React + TypeScript + Vite** para seguir criptomonedas en tiempo real: búsqueda, lista de
 seguimiento persistente, panel de cotizaciones con actualización automática e historial de precios
-con gráfica. Consume la API del [backend](../crypto-investment-backend); nunca habla con
+con gráfica. Consume la API del [backend](https://github.com/sramirezsicarony/CryptoInvestment-backend); nunca habla con
 CoinMarketCap ni conoce su clave.
 
 Prueba técnica para IGNIWEB S.A.S.
@@ -62,7 +62,7 @@ src/
 ## Instalación y ejecución
 
 ```bash
-git clone <url-del-repositorio> crypto-investment-frontend
+git clone https://github.com/sramirezsicarony/CryptoInvestment-frontend.git crypto-investment-frontend
 cd crypto-investment-frontend
 npm install
 cp .env.example .env        # opcional; en PowerShell: Copy-Item .env.example .env
