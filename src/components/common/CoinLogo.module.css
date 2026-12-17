@@ -1,0 +1,17 @@
+.logo {
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+}
+
+.fallback {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
