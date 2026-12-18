@@ -7,6 +7,8 @@ CoinMarketCap ni conoce su clave.
 
 Prueba técnica para IGNIWEB S.A.S.
 
+**Aplicación desplegada:** <https://node.3-148-89-98.sslip.io> (la SPA y la API se sirven desde el mismo dominio).
+
 ## Funcionalidades
 
 | # | Requisito | Dónde |
